@@ -161,6 +161,7 @@ func main() {
 		Version = "dev"
 	}
 	rootCmd.Version = Version
+	rootCmd.Long = fmt.Sprintf("SSC (Self-Signed Certificate) - Version %s\nA zero-configuration tool for generating production-grade self-signed certificates quickly and flexibly.", Version)
 
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
