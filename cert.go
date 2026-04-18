@@ -95,6 +95,27 @@ func (m *mkcert) loadCA() {
 	m.caCert, err = x509.ParseCertificate(certDERBlock.Bytes)
 	fatalIfErr(err, "failed to parse the CA certificate")
 
+	if m.country == "" && len(m.caCert.Subject.Country) > 0 {
+		m.country = m.caCert.Subject.Country[0]
+	}
+	if m.state == "" && len(m.caCert.Subject.Province) > 0 {
+		m.state = m.caCert.Subject.Province[0]
+	}
+	if m.org == "" && len(m.caCert.Subject.Organization) > 0 {
+		m.org = m.caCert.Subject.Organization[0]
+	}
+	if m.commonName == "" {
+		if m.caCert.Subject.CommonName != "" {
+			m.commonName = strings.TrimSuffix(m.caCert.Subject.CommonName, " CA")
+		} else {
+			h, _ := os.Hostname()
+			if h == "" {
+				h = "unknown"
+			}
+			m.commonName = "ssc " + h
+		}
+	}
+
 	if !pathExists(rootKeyName) {
 		log.Fatalf("ERROR: %s is missing", rootKeyName)
 	}

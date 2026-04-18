@@ -1,4 +1,4 @@
-module filippo.io/mkcert
+module github.com/bur4kbey/ssc
 
 go 1.25.0
 

@@ -92,7 +92,18 @@ var regenCmd = &cobra.Command{
 	Short: "Regenerate certificate using existing CA",
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
-		setupCommonName()
+		if !cmd.Flags().Changed("country") {
+			m.country = ""
+		}
+		if !cmd.Flags().Changed("state") {
+			m.state = ""
+		}
+		if !cmd.Flags().Changed("org") {
+			m.org = ""
+		}
+		if !cmd.Flags().Changed("common-name") {
+			m.commonName = ""
+		}
 		m.Regen()
 	},
 }
@@ -137,7 +148,7 @@ func setupCommonName() {
 		if h == "" {
 			h = "unknown"
 		}
-		m.commonName = "mkcert " + h
+		m.commonName = "ssc " + h
 	}
 }
 
