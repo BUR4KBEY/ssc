@@ -67,7 +67,7 @@ var initCmd = &cobra.Command{
 				m.commonName = promptString("Common Name (domain)", defCN)
 			}
 			if !cmd.Flags().Changed("days") {
-				m.days = promptInt("Expires in days", m.days)
+				m.days = promptInt("CA expires in days", m.days)
 			}
 		}
 
@@ -159,7 +159,7 @@ func main() {
 	rootCmd.PersistentFlags().StringVar(&m.state, "state", "Istanbul", "State or province for subjects")
 	rootCmd.PersistentFlags().StringVar(&m.org, "org", "Homelab", "Organization for subjects")
 	rootCmd.PersistentFlags().StringVar(&m.commonName, "common-name", "", "Common name base (defaults to ssc <hostname>)")
-	rootCmd.PersistentFlags().IntVar(&m.days, "days", 3650, "Validity in days for CA and certs")
+	rootCmd.PersistentFlags().IntVar(&m.days, "days", 3650, "Validity in days for the CA")
 	rootCmd.PersistentFlags().StringVar(&m.caPassphrase, "ca-passphrase", "", "Passphrase for CA private key")
 
 	cleanupCmd.Flags().BoolVarP(&cleanupYes, "yes", "y", false, "Skip confirmation prompt")

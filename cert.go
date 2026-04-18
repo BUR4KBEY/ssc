@@ -29,7 +29,10 @@ func (m *mkcert) makeCert(hosts []string) {
 	fatalIfErr(err, "failed to generate certificate key")
 	pub := priv.Public()
 
-	expiration := time.Now().AddDate(0, 0, m.days)
+	// Certificates last for 2 years and 3 months, which is always less than
+	// 825 days, the limit that macOS/iOS apply to all certificates,
+	// including custom roots. See https://support.apple.com/en-us/HT210176.
+	expiration := time.Now().AddDate(2, 3, 0)
 
 	tpl := &x509.Certificate{
 		SerialNumber: randomSerialNumber(),
@@ -78,7 +81,7 @@ func (m *mkcert) makeCert(hosts []string) {
 	fatalIfErr(err, "failed to save certificate key")
 
 	log.Printf("\nThe certificate is at \"%s\" and the key at \"%s\" ✅\n", certName, certKeyName)
-	log.Printf("It will expire in %d days 🗓\n\n", m.days)
+	log.Printf("It will expire on %s 🗓\n\n", expiration.Format("2 January 2006"))
 }
 
 func (m *mkcert) loadCA() {
