@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -32,6 +34,11 @@ jobs:
           CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o "ssc-$VERSION-darwin-arm64" -ldflags "-X main.Version=$VERSION"
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o "ssc-$VERSION-windows-amd64.exe" -ldflags "-X main.Version=$VERSION"
           CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -o "ssc-$VERSION-windows-arm64.exe" -ldflags "-X main.Version=$VERSION"
+
+      - name: Generate artifact attestation
+        uses: actions/attest@v4
+        with:
+          subject-path: 'ssc-*'
 
       - name: Upload release artifacts
         uses: softprops/action-gh-release@v3
