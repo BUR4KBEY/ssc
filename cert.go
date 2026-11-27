@@ -67,6 +67,10 @@ func (m *mkcert) makeCert(hosts []string) {
 	// 825 days, the limit that macOS/iOS apply to all certificates,
 	// including custom roots. See https://support.apple.com/en-us/HT210176.
 	expiration := time.Now().AddDate(2, 3, 0)
+	if expiration.After(m.caCert.NotAfter) {
+		// A leaf can't outlive its issuer; clients reject it once the CA expires.
+		expiration = m.caCert.NotAfter
+	}
 
 	tpl := &x509.Certificate{
 		SerialNumber: randomSerialNumber(),
@@ -131,6 +135,9 @@ func (m *mkcert) loadCA() {
 	}
 	m.caCert, err = x509.ParseCertificate(certDERBlock.Bytes)
 	fatalIfErr(err, "failed to parse the CA certificate")
+	if time.Now().After(m.caCert.NotAfter) {
+		log.Fatalf("ERROR: the CA expired on %s; remove %s and %s and run 'ssc init' to create a new one", m.caCert.NotAfter.Format("2 January 2006"), rootName, rootKeyName)
+	}
 
 	if m.country == "" && len(m.caCert.Subject.Country) > 0 {
 		m.country = m.caCert.Subject.Country[0]

@@ -75,6 +75,10 @@ var initCmd = &cobra.Command{
 			}
 		}
 
+		if m.days <= 0 {
+			log.Fatalf("ERROR: the CA validity must be a positive number of days, got %d", m.days)
+		}
+
 		setupCommonName()
 
 		if !pathExists(sansFile) {
