@@ -207,11 +207,13 @@ func (m *mkcert) readSANs() []string {
 	}
 
 	var hosts []string
-	scanner := bufio.NewScanner(strings.NewReader(string(data)))
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
+	for line := range strings.Lines(string(data)) {
+		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
+		}
+		if err := checkSAN(line); err != nil {
+			log.Fatalf("ERROR: %s: %v", sansFile, err)
 		}
 		hosts = append(hosts, line)
 	}

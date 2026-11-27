@@ -9,12 +9,14 @@ import (
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"encoding/pem"
+	"fmt"
 	"log"
 	"math/big"
 	"net"
 	"net/mail"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
@@ -30,6 +32,26 @@ var caKeyOpts = &pkcs8.Opts{
 		IterationCount: 600000,
 		HMACHash:       crypto.SHA256,
 	},
+}
+
+// hostnameRegexp is mkcert's check for DNS SANs, with an optional leading wildcard label.
+var hostnameRegexp = regexp.MustCompile(`(?i)^(\*\.)?[0-9a-z_-]([0-9a-z._-]*[0-9a-z_-])?$`)
+
+// checkSAN accepts the entry kinds makeCert turns into SANs: IP, email, URI or hostname.
+func checkSAN(h string) error {
+	if net.ParseIP(h) != nil {
+		return nil
+	}
+	if email, err := mail.ParseAddress(h); err == nil && email.Address == h {
+		return nil
+	}
+	if uriName, err := url.Parse(h); err == nil && uriName.Scheme != "" && uriName.Host != "" {
+		return nil
+	}
+	if hostnameRegexp.MatchString(h) {
+		return nil
+	}
+	return fmt.Errorf("%q is not a valid hostname, IP, URL or email", h)
 }
 
 func (m *mkcert) makeCert(hosts []string) {
