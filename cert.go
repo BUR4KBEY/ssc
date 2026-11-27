@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha1"
@@ -19,6 +20,17 @@ import (
 
 	"github.com/youmark/pkcs8"
 )
+
+// caKeyOpts replaces pkcs8.DefaultOpts (10,000 PBKDF2 rounds, 8-byte salt),
+// which is far below OWASP's 600,000 rounds for PBKDF2-HMAC-SHA256.
+var caKeyOpts = &pkcs8.Opts{
+	Cipher: pkcs8.AES256CBC,
+	KDFOpts: pkcs8.PBKDF2Opts{
+		SaltSize:       16,
+		IterationCount: 600000,
+		HMACHash:       crypto.SHA256,
+	},
+}
 
 func (m *mkcert) makeCert(hosts []string) {
 	if m.caKey == nil {
@@ -189,7 +201,7 @@ func (m *mkcert) newCA() {
 	var privDER []byte
 	var pemBlock *pem.Block
 	if m.caPassphrase != "" {
-		privDER, err = pkcs8.MarshalPrivateKey(priv, []byte(m.caPassphrase), nil)
+		privDER, err = pkcs8.MarshalPrivateKey(priv, []byte(m.caPassphrase), caKeyOpts)
 		fatalIfErr(err, "failed to encrypt CA key")
 		pemBlock = &pem.Block{Type: "ENCRYPTED PRIVATE KEY", Bytes: privDER}
 	} else {
