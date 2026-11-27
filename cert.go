@@ -145,11 +145,7 @@ func (m *mkcert) loadCA() {
 		if m.caCert.Subject.CommonName != "" {
 			m.commonName = strings.TrimSuffix(m.caCert.Subject.CommonName, " CA")
 		} else {
-			h, _ := os.Hostname()
-			if h == "" {
-				h = "unknown"
-			}
-			m.commonName = "ssc " + h
+			m.commonName = defaultCommonName()
 		}
 	}
 

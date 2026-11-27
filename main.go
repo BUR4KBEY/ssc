@@ -65,12 +65,7 @@ var initCmd = &cobra.Command{
 				m.org = promptString("Organization", m.org)
 			}
 			if !cmd.Flags().Changed("common-name") {
-				h, _ := os.Hostname()
-				if h == "" {
-					h = "unknown"
-				}
-				defCN := "ssc " + h
-				m.commonName = promptString("Common Name (domain)", defCN)
+				m.commonName = promptString("Common Name (domain)", defaultCommonName())
 			}
 			if !cmd.Flags().Changed("days") {
 				m.days = promptInt("CA expires in days", m.days)
@@ -81,7 +76,9 @@ var initCmd = &cobra.Command{
 			log.Fatalf("ERROR: the CA validity must be a positive number of days, got %d", m.days)
 		}
 
-		setupCommonName()
+		if m.commonName == "" {
+			m.commonName = defaultCommonName()
+		}
 
 		if !pathExists(sansFile) {
 			defaultSans := "# Domains\nlocalhost\n\n# IPs\n127.0.0.1\n"
@@ -155,14 +152,12 @@ var cleanupCmd = &cobra.Command{
 	},
 }
 
-func setupCommonName() {
-	if m.commonName == "" {
-		h, _ := os.Hostname()
-		if h == "" {
-			h = "unknown"
-		}
-		m.commonName = "ssc " + h
+func defaultCommonName() string {
+	h, _ := os.Hostname()
+	if h == "" {
+		h = "unknown"
 	}
+	return "ssc " + h
 }
 
 func main() {
