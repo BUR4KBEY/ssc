@@ -168,7 +168,9 @@ func main() {
 	rootCmd.PersistentFlags().StringVar(&m.org, "org", "Homelab", "Organization for subjects")
 	rootCmd.PersistentFlags().StringVar(&m.commonName, "common-name", "", "Common name base (defaults to ssc <hostname>)")
 	rootCmd.PersistentFlags().IntVar(&m.days, "days", 3650, "Validity in days for the CA")
-	rootCmd.PersistentFlags().StringVar(&m.caPassphrase, "ca-passphrase", "", "Passphrase for CA private key")
+	rootCmd.PersistentFlags().StringVar(&m.caPassphrase, "ca-passphrase", "", "Passphrase for CA private key (visible to other local users; prefer $SSC_CA_PASSPHRASE)")
+	// Assigned after the flag is defined so --ca-passphrase still wins, and the secret never shows up as the flag default in --help.
+	m.caPassphrase = os.Getenv("SSC_CA_PASSPHRASE")
 
 	cleanupCmd.Flags().BoolVarP(&cleanupYes, "yes", "y", false, "Skip confirmation prompt")
 
