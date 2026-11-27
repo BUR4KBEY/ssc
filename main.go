@@ -125,8 +125,7 @@ var cleanupCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		if !cleanupYes {
 			fmt.Print("Are you sure you want to delete all generated files? [y/N]: ")
-			reader := bufio.NewReader(os.Stdin)
-			response, err := reader.ReadString('\n')
+			response, err := stdin.ReadString('\n')
 			if err != nil {
 				log.Fatalf("ERROR: failed to read input: %v", err)
 			}
@@ -237,10 +236,12 @@ func (m *mkcert) readSANs() []string {
 	return hosts
 }
 
+// stdin is shared by all prompts: a bufio.Reader per prompt would drop input it buffered past the first line.
+var stdin = bufio.NewReader(os.Stdin)
+
 func promptString(prompt, defaultValue string) string {
 	fmt.Printf("%s [%s]: ", prompt, defaultValue)
-	reader := bufio.NewReader(os.Stdin)
-	response, _ := reader.ReadString('\n')
+	response, _ := stdin.ReadString('\n')
 	response = strings.TrimSpace(response)
 	if response == "" {
 		return defaultValue
@@ -249,14 +250,7 @@ func promptString(prompt, defaultValue string) string {
 }
 
 func promptInt(prompt string, defaultValue int) int {
-	fmt.Printf("%s [%d]: ", prompt, defaultValue)
-	reader := bufio.NewReader(os.Stdin)
-	response, _ := reader.ReadString('\n')
-	response = strings.TrimSpace(response)
-	if response == "" {
-		return defaultValue
-	}
-	val, err := strconv.Atoi(response)
+	val, err := strconv.Atoi(promptString(prompt, strconv.Itoa(defaultValue)))
 	if err != nil {
 		fmt.Println("Invalid input, using default.")
 		return defaultValue
