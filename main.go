@@ -48,6 +48,10 @@ var initCmd = &cobra.Command{
 	Short: "Generate CA and certificate",
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
+		if pathExists(rootName) || pathExists(rootKeyName) {
+			log.Fatalf("ERROR: %s or %s already exists; run 'ssc regen' to reuse the CA, or remove both files to create a new one", rootName, rootKeyName)
+		}
+
 		if isTerminal() {
 			if !cmd.Flags().Changed("country") {
 				m.country = promptString("Country Name", m.country)
