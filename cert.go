@@ -74,12 +74,7 @@ func (m *mkcert) makeCert(hosts []string) {
 
 	tpl := &x509.Certificate{
 		SerialNumber: randomSerialNumber(),
-		Subject: pkix.Name{
-			Country:      []string{m.country},
-			Province:     []string{m.state},
-			Organization: []string{m.org},
-			CommonName:   m.commonName,
-		},
+		Subject:      m.subject(m.commonName),
 
 		NotBefore: time.Now(), NotAfter: expiration,
 
@@ -206,12 +201,7 @@ func (m *mkcert) newCA() {
 
 	tpl := &x509.Certificate{
 		SerialNumber: randomSerialNumber(),
-		Subject: pkix.Name{
-			Country:      []string{m.country},
-			Province:     []string{m.state},
-			Organization: []string{m.org},
-			CommonName:   m.commonName + " CA",
-		},
+		Subject:      m.subject(m.commonName + " CA"),
 		SubjectKeyId: skid[:],
 
 		NotAfter:  time.Now().AddDate(0, 0, m.days),
@@ -251,6 +241,21 @@ func (m *mkcert) newCA() {
 	fatalIfErr(err, "failed to save CA certificate")
 
 	log.Printf("Created a new local CA 💥\n")
+}
+
+// subject leaves out empty attributes: RFC 5280 forbids zero-length DirectoryStrings.
+func (m *mkcert) subject(commonName string) pkix.Name {
+	name := pkix.Name{CommonName: commonName}
+	if m.country != "" {
+		name.Country = []string{m.country}
+	}
+	if m.state != "" {
+		name.Province = []string{m.state}
+	}
+	if m.org != "" {
+		name.Organization = []string{m.org}
+	}
+	return name
 }
 
 func randomSerialNumber() *big.Int {
