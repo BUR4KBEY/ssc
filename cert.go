@@ -4,10 +4,8 @@ import (
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
-	"crypto/sha1"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"encoding/asn1"
 	"encoding/pem"
 	"fmt"
 	"log"
@@ -187,22 +185,9 @@ func (m *mkcert) newCA() {
 	fatalIfErr(err, "failed to generate the CA key")
 	pub := priv.Public()
 
-	spkiASN1, err := x509.MarshalPKIXPublicKey(pub)
-	fatalIfErr(err, "failed to encode public key")
-
-	var spki struct {
-		Algorithm        pkix.AlgorithmIdentifier
-		SubjectPublicKey asn1.BitString
-	}
-	_, err = asn1.Unmarshal(spkiASN1, &spki)
-	fatalIfErr(err, "failed to decode public key")
-
-	skid := sha1.Sum(spki.SubjectPublicKey.Bytes)
-
 	tpl := &x509.Certificate{
 		SerialNumber: randomSerialNumber(),
 		Subject:      m.subject(m.commonName + " CA"),
-		SubjectKeyId: skid[:],
 
 		NotAfter:  time.Now().AddDate(0, 0, m.days),
 		NotBefore: time.Now(),
