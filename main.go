@@ -4,7 +4,9 @@ import (
 	"bufio"
 	"crypto"
 	"crypto/x509"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log"
 	"os"
 	"strconv"
@@ -135,16 +137,20 @@ var cleanupCmd = &cobra.Command{
 			}
 		}
 
-		files := []string{rootName, rootKeyName, certName, certKeyName, sansFile}
-		for _, f := range files {
-			if pathExists(f) {
-				err := os.Remove(f)
-				if err != nil {
-					log.Printf("ERROR: failed to remove %s: %v", f, err)
-				} else {
-					fmt.Printf("Removed %s\n", f)
-				}
+		failed := false
+		for _, f := range []string{rootName, rootKeyName, certName, certKeyName, sansFile} {
+			err := os.Remove(f)
+			switch {
+			case errors.Is(err, fs.ErrNotExist):
+			case err != nil:
+				log.Printf("ERROR: failed to remove %s: %v", f, err)
+				failed = true
+			default:
+				fmt.Printf("Removed %s\n", f)
 			}
+		}
+		if failed {
+			os.Exit(1)
 		}
 		fmt.Println("Cleanup complete.")
 	},
